@@ -1,0 +1,936 @@
+name: atlas-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copilot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Atlas Copilot
+        uses: step-security/atlas-action/copilot@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  create-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Create repository
+        uses: step-security/atlas-action/create-repo@release
+        with:
+          name: gha-create-repo-test
+          type: migration_directory
+          driver: sqlite
+
+  migrate-apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Migrate apply
+        id: apply
+        uses: step-security/atlas-action/migrate/apply@release
+        with:
+          dir: file://migrations
+          url: sqlite://apply.db
+
+      - name: Verify outputs
+        run: |
+          test "${{ steps.apply.outputs.applied_count }}" = 1
+          test "${{ steps.apply.outputs.pending_count }}" = 0
+
+  migrate-autorebase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Migrate autorebase
+        id: rebase
+        uses: step-security/atlas-action/migrate/autorebase@release
+        with:
+          dir: file://migrations
+          base-branch: ${{ github.event.repository.default_branch }}
+
+      - name: Verify nothing was rebased
+        run: test "${{ steps.rebase.outputs.rebased }}" = false
+
+  migrate-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Migrate diff
+        uses: step-security/atlas-action/migrate/diff@release
+        with:
+          dir: file://migrations
+          to: file://schema.sql
+          dev-url: sqlite://dev?mode=memory
+
+      - name: Verify no migration was generated
+        run: test -z "$(git status --porcelain)"
+
+  migrate-down:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Apply migrations
+        uses: step-security/atlas-action/migrate/apply@release
+        with:
+          dir: file://down
+          url: sqlite://down.db
+
+      - name: Migrate down
+        id: down
+        continue-on-error: true
+        uses: step-security/atlas-action/migrate/down@release
+        with:
+          dir: file://down
+          url: sqlite://down.db
+          dev-url: sqlite://dev?mode=memory
+          amount: 1
+
+      - name: Verify outcome
+        run: |
+          if [ "${{ steps.down.outcome }}" = success ]; then
+            test "${{ steps.down.outputs.reverted_count }}" = 1
+          else
+            test -n "${{ steps.down.outputs.url }}"
+          fi
+
+  migrate-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Apply migrations
+        uses: step-security/atlas-action/migrate/apply@release
+        with:
+          dir: file://migrations
+          url: sqlite://drift.db
+
+      - name: Check for drift (none expected)
+        id: no-drift
+        uses: step-security/atlas-action/migrate/drift@release
+        with:
+          dir: file://migrations
+          url: sqlite://drift.db
+          dev-url: sqlite://dev?mode=memory
+
+      - name: Introduce drift
+        run: sqlite3 drift.db 'CREATE TABLE t2 (c int);'
+
+      - name: Check for drift (expected)
+        id: drift
+        continue-on-error: true
+        uses: step-security/atlas-action/migrate/drift@release
+        with:
+          dir: file://migrations
+          url: sqlite://drift.db
+          dev-url: sqlite://dev?mode=memory
+
+      - name: Check a database without history
+        id: no-history
+        continue-on-error: true
+        uses: step-security/atlas-action/migrate/drift@release
+        with:
+          dir: file://migrations
+          url: sqlite://empty.db
+          dev-url: sqlite://dev?mode=memory
+
+      - name: Verify outputs
+        env:
+          DRIFT_REPORT: ${{ steps.drift.outputs.report }}
+        run: |
+          test "${{ steps.no-drift.outputs.drifted }}" = false
+          # Drift fails the action, and the extra table is reported.
+          test "${{ steps.drift.outcome }}" = failure
+          test "${{ steps.drift.outputs.drifted }}" = true
+          jq -e '.[0].Changes[0].Object == "table \"t2\""' <<< "$DRIFT_REPORT"
+          # A database without migration history cannot be checked.
+          test "${{ steps.no-history.outcome }}" = failure
+          test "${{ steps.no-history.outputs.drifted }}" = false
+
+  migrate-hash:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Migrate hash
+        uses: step-security/atlas-action/migrate/hash@release
+        with:
+          dir: file://migrations
+
+      - name: Verify atlas.sum is up to date
+        run: test -z "$(git status --porcelain)"
+
+  migrate-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Push migrations
+        uses: step-security/atlas-action/migrate/push@release
+        with:
+          dir: file://migrations
+          dir-name: gha-migrate-lint-test
+          dev-url: sqlite://dev?mode=memory
+
+      - name: Lint migrations
+        id: lint-success
+        uses: step-security/atlas-action/migrate/lint@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          dir: file://migrations
+          dir-name: gha-migrate-lint-test
+          dev-url: sqlite://dev?mode=memory
+
+      - name: Lint destructive migrations (failure expected)
+        id: lint-failure
+        continue-on-error: true
+        uses: step-security/atlas-action/migrate/lint@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          dir: file://migrations_destructive
+          dir-name: gha-migrate-lint-test
+          dev-url: sqlite://dev?mode=memory
+
+      - name: Verify the lint results
+        env:
+          SUCCESS_URL: ${{ steps.lint-success.outputs.url }}
+          FAILURE_URL: ${{ steps.lint-failure.outputs.url }}
+        run: |
+          test "${{ steps.lint-failure.outcome }}" = failure
+          echo "success report: $SUCCESS_URL"
+          echo "failure report: $FAILURE_URL"
+          [[ "$SUCCESS_URL" =~ ^https://[a-zA-Z-]*\.atlasgo\.[a-zA-Z-]*/.*$ ]]
+          [[ "$FAILURE_URL" =~ ^https://[a-zA-Z-]*\.atlasgo\.[a-zA-Z-]*/.*$ ]]
+
+  migrate-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Migrate push
+        uses: step-security/atlas-action/migrate/push@release
+        with:
+          dir: file://migrations
+          dir-name: gha-migrate-push-test
+          dev-url: sqlite://dev?mode=memory
+
+  migrate-set:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Migrate set
+        uses: step-security/atlas-action/migrate/set@release
+        with:
+          dir: file://migrations
+          url: sqlite://set.db
+          version: 20230922132634
+
+      - name: Verify the revision was recorded
+        run: test "$(sqlite3 set.db 'select version from atlas_schema_revisions')" = 20230922132634
+
+  migrate-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Migrate test (success expected)
+        uses: step-security/atlas-action/migrate/test@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          dir: file://migrations
+          dev-url: sqlite://dev?mode=memory
+          run: expected_success
+
+      - name: Migrate test (failure expected)
+        id: test-failure
+        continue-on-error: true
+        uses: step-security/atlas-action/migrate/test@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          dir: file://migrations
+          dev-url: sqlite://dev?mode=memory
+          run: expected_failure
+
+      - name: Verify the failing test failed
+        run: test "${{ steps.test-failure.outcome }}" = failure
+
+  monitor-schema:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Create a database to monitor
+        uses: step-security/atlas-action/migrate/apply@release
+        with:
+          dir: file://migrations
+          url: sqlite://monitor.db
+
+      - name: Monitor schema
+        id: monitor
+        uses: step-security/atlas-action/monitor/schema@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+          url: sqlite://monitor.db
+          slug: gha-monitor-test
+
+      - name: Verify the schema URL
+        run: test -n "${{ steps.monitor.outputs.url }}"
+
+  schema-apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Schema apply
+        id: apply
+        uses: step-security/atlas-action/schema/apply@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          working-directory: schema-apply
+          env: test
+          auto-approve: 'true'
+
+      - name: Verify the schema was applied
+        env:
+          APPLY_ERROR: ${{ steps.apply.outputs.error }}
+        run: |
+          test -z "$APPLY_ERROR"
+          sqlite3 schema-apply/local.db ".tables" | grep -q t1
+
+  schema-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Schema lint (success expected)
+        uses: step-security/atlas-action/schema/lint@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          working-directory: schema-lint
+          config: file://atlas.hcl
+          dev-url: sqlite://file?mode=memory
+          url: file://ok.lt.hcl
+          vars: '{"rulefile":"schema.rule.hcl"}'
+
+      - name: Schema lint (failure expected)
+        id: lint-failure
+        continue-on-error: true
+        uses: step-security/atlas-action/schema/lint@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          working-directory: schema-lint
+          config: file://atlas.hcl
+          dev-url: sqlite://file?mode=memory
+          url: file://schema.lt.hcl
+          vars: '{"rulefile":"schema.rule.hcl"}'
+
+      - name: Verify the invalid schema failed
+        run: test "${{ steps.lint-failure.outcome }}" = failure
+
+  schema-plan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Push schema
+        uses: step-security/atlas-action/schema/push@release
+        with:
+          working-directory: schema-repo
+          env: test
+
+      - name: Schema plan
+        id: plan
+        uses: step-security/atlas-action/schema/plan@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          working-directory: schema-repo
+          env: test
+          from: env://url
+
+      - name: Verify the plan
+        run: test -n "${{ steps.plan.outputs.link }}"
+
+  schema-plan-approve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Push schema
+        uses: step-security/atlas-action/schema/push@release
+        with:
+          working-directory: schema-repo
+          env: test
+
+      - name: Schema plan
+        uses: step-security/atlas-action/schema/plan@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          working-directory: schema-repo
+          env: test
+          from: env://url
+
+      - name: Schema plan approve
+        id: approve
+        uses: step-security/atlas-action/schema/plan/approve@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          working-directory: schema-repo
+          env: test
+          from: env://url
+
+      - name: Verify the approved plan
+        run: test -n "${{ steps.approve.outputs.link }}"
+
+  schema-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Schema push
+        id: push
+        uses: step-security/atlas-action/schema/push@release
+        with:
+          working-directory: schema-repo
+          env: test
+
+      - name: Verify the schema link
+        run: test -n "${{ steps.push.outputs.link }}"
+
+  schema-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Schema test (success expected)
+        uses: step-security/atlas-action/schema/test@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          url: file://schema.hcl
+          dev-url: sqlite://dev?mode=memory
+          run: expected_success
+
+      - name: Schema test (failure expected)
+        id: test-failure
+        continue-on-error: true
+        uses: step-security/atlas-action/schema/test@release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          url: file://schema.hcl
+          dev-url: sqlite://dev?mode=memory
+          run: expected_failure
+
+      - name: Verify the failing test failed
+        run: test "${{ steps.test-failure.outcome }}" = failure
+
+  script-exec:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Script exec
+        id: exec
+        uses: step-security/atlas-action/script/exec@release
+        with:
+          files: file://scripts/scripts.script.hcl
+          url: sqlite://scripts.db
+          match: ^seed_users$
+
+      - name: Verify the report and the data
+        env:
+          REPORT: ${{ steps.exec.outputs.report }}
+        run: |
+          test -n "$REPORT"
+          test "$(sqlite3 scripts.db 'select count(*) from users')" = 3
+
+  script-loop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Seed the database
+        uses: step-security/atlas-action/script/exec@release
+        with:
+          files: file://scripts/scripts.script.hcl
+          url: sqlite://scripts.db
+          match: ^seed_users$
+
+      - name: Script loop
+        id: loop
+        uses: step-security/atlas-action/script/loop@release
+        with:
+          files: file://scripts/scripts.script.hcl
+          url: sqlite://scripts.db
+          match: ^archive_active_users$
+
+      - name: Verify the loop archived the active users
+        run: |
+          test "$(sqlite3 scripts.db "select count(*) from users where status = 'active'")" = 0
+          test "$(sqlite3 scripts.db "select count(*) from users where status = 'archived'")" = 2
+
+  script-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Script push
+        id: push
+        uses: step-security/atlas-action/script/push@release
+        with:
+          files: file://scripts
+          script-name: gha-script-test
+
+      - name: Verify the pushed scripts
+        run: test -n "${{ steps.push.outputs.link }}"
+
+  script-query:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Seed the database
+        uses: step-security/atlas-action/script/exec@release
+        with:
+          files: file://scripts/scripts.script.hcl
+          url: sqlite://scripts.db
+          match: ^seed_users$
+
+      - name: Script query
+        id: query
+        uses: step-security/atlas-action/script/query@release
+        with:
+          files: file://scripts/scripts.script.hcl
+          url: sqlite://scripts.db
+          match: ^active_users$
+
+      - name: Verify the query output
+        env:
+          QUERY_OUTPUT: ${{ steps.query.outputs.output }}
+        run: |
+          echo "$QUERY_OUTPUT"
+          echo "$QUERY_OUTPUT" | grep -qx 2
+
+  script-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Script test
+        uses: step-security/atlas-action/script/test@release
+        with:
+          working-directory: scripts
+          env: dev
+
+  security-scan:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pass
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Atlas
+        uses: step-security/setup-atlas@release
+        with:
+          cloud-token: ${{ secrets.ATLAS_TOKEN }}
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Security scan
+        id: scan
+        uses: step-security/atlas-action/security/scan@release
+        with:
+          urls: postgres://postgres:pass@localhost:5432/postgres?sslmode=disable
+
+      - name: Verify the scan reached the database
+        run: test "${{ steps.scan.outputs.failures }}" = 0
+
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Setup atlas-action
+        uses: step-security/atlas-action/setup@release
+
+      - name: Verify atlas-action
+        run: atlas-action --version
