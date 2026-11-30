@@ -27,10 +27,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Atlas Copilot
-        uses: step-security/atlas-action/copilot@release
+        uses: step-security/atlas-action/copilot@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -51,10 +51,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Create repository
-        uses: step-security/atlas-action/create-repo@release
+        uses: step-security/atlas-action/create-repo@main
         with:
           name: gha-create-repo-test
           type: migration_directory
@@ -75,11 +75,11 @@ jobs:
         uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Migrate apply
         id: apply
-        uses: step-security/atlas-action/migrate/apply@release
+        uses: step-security/atlas-action/migrate/apply@main
         with:
           dir: file://migrations
           url: sqlite://apply.db
@@ -107,11 +107,11 @@ jobs:
         uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Migrate autorebase
         id: rebase
-        uses: step-security/atlas-action/migrate/autorebase@release
+        uses: step-security/atlas-action/migrate/autorebase@main
         with:
           dir: file://migrations
           base-branch: ${{ github.event.repository.default_branch }}
@@ -138,10 +138,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Migrate diff
-        uses: step-security/atlas-action/migrate/diff@release
+        uses: step-security/atlas-action/migrate/diff@main
         with:
           dir: file://migrations
           to: file://schema.sql
@@ -167,10 +167,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Apply migrations
-        uses: step-security/atlas-action/migrate/apply@release
+        uses: step-security/atlas-action/migrate/apply@main
         with:
           dir: file://down
           url: sqlite://down.db
@@ -178,7 +178,7 @@ jobs:
       - name: Migrate down
         id: down
         continue-on-error: true
-        uses: step-security/atlas-action/migrate/down@release
+        uses: step-security/atlas-action/migrate/down@main
         with:
           dir: file://down
           url: sqlite://down.db
@@ -210,17 +210,17 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Apply migrations
-        uses: step-security/atlas-action/migrate/apply@release
+        uses: step-security/atlas-action/migrate/apply@main
         with:
           dir: file://migrations
           url: sqlite://drift.db
 
       - name: Check for drift (none expected)
         id: no-drift
-        uses: step-security/atlas-action/migrate/drift@release
+        uses: step-security/atlas-action/migrate/drift@main
         with:
           dir: file://migrations
           url: sqlite://drift.db
@@ -232,7 +232,7 @@ jobs:
       - name: Check for drift (expected)
         id: drift
         continue-on-error: true
-        uses: step-security/atlas-action/migrate/drift@release
+        uses: step-security/atlas-action/migrate/drift@main
         with:
           dir: file://migrations
           url: sqlite://drift.db
@@ -241,7 +241,7 @@ jobs:
       - name: Check a database without history
         id: no-history
         continue-on-error: true
-        uses: step-security/atlas-action/migrate/drift@release
+        uses: step-security/atlas-action/migrate/drift@main
         with:
           dir: file://migrations
           url: sqlite://empty.db
@@ -277,10 +277,10 @@ jobs:
         uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Migrate hash
-        uses: step-security/atlas-action/migrate/hash@release
+        uses: step-security/atlas-action/migrate/hash@main
         with:
           dir: file://migrations
 
@@ -306,10 +306,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Push migrations
-        uses: step-security/atlas-action/migrate/push@release
+        uses: step-security/atlas-action/migrate/push@main
         with:
           dir: file://migrations
           dir-name: gha-migrate-lint-test
@@ -317,7 +317,7 @@ jobs:
 
       - name: Lint migrations
         id: lint-success
-        uses: step-security/atlas-action/migrate/lint@release
+        uses: step-security/atlas-action/migrate/lint@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -328,7 +328,7 @@ jobs:
       - name: Lint destructive migrations (failure expected)
         id: lint-failure
         continue-on-error: true
-        uses: step-security/atlas-action/migrate/lint@release
+        uses: step-security/atlas-action/migrate/lint@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -364,10 +364,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Migrate push
-        uses: step-security/atlas-action/migrate/push@release
+        uses: step-security/atlas-action/migrate/push@main
         with:
           dir: file://migrations
           dir-name: gha-migrate-push-test
@@ -388,10 +388,10 @@ jobs:
         uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Migrate set
-        uses: step-security/atlas-action/migrate/set@release
+        uses: step-security/atlas-action/migrate/set@main
         with:
           dir: file://migrations
           url: sqlite://set.db
@@ -417,10 +417,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Migrate test (success expected)
-        uses: step-security/atlas-action/migrate/test@release
+        uses: step-security/atlas-action/migrate/test@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -431,7 +431,7 @@ jobs:
       - name: Migrate test (failure expected)
         id: test-failure
         continue-on-error: true
-        uses: step-security/atlas-action/migrate/test@release
+        uses: step-security/atlas-action/migrate/test@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -459,17 +459,17 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Create a database to monitor
-        uses: step-security/atlas-action/migrate/apply@release
+        uses: step-security/atlas-action/migrate/apply@main
         with:
           dir: file://migrations
           url: sqlite://monitor.db
 
       - name: Monitor schema
         id: monitor
-        uses: step-security/atlas-action/monitor/schema@release
+        uses: step-security/atlas-action/monitor/schema@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
           url: sqlite://monitor.db
@@ -495,11 +495,11 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Schema apply
         id: apply
-        uses: step-security/atlas-action/schema/apply@release
+        uses: step-security/atlas-action/schema/apply@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -531,10 +531,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Schema lint (success expected)
-        uses: step-security/atlas-action/schema/lint@release
+        uses: step-security/atlas-action/schema/lint@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -547,7 +547,7 @@ jobs:
       - name: Schema lint (failure expected)
         id: lint-failure
         continue-on-error: true
-        uses: step-security/atlas-action/schema/lint@release
+        uses: step-security/atlas-action/schema/lint@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -577,17 +577,17 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Push schema
-        uses: step-security/atlas-action/schema/push@release
+        uses: step-security/atlas-action/schema/push@main
         with:
           working-directory: schema-repo
           env: test
 
       - name: Schema plan
         id: plan
-        uses: step-security/atlas-action/schema/plan@release
+        uses: step-security/atlas-action/schema/plan@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -615,16 +615,16 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Push schema
-        uses: step-security/atlas-action/schema/push@release
+        uses: step-security/atlas-action/schema/push@main
         with:
           working-directory: schema-repo
           env: test
 
       - name: Schema plan
-        uses: step-security/atlas-action/schema/plan@release
+        uses: step-security/atlas-action/schema/plan@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -634,7 +634,7 @@ jobs:
 
       - name: Schema plan approve
         id: approve
-        uses: step-security/atlas-action/schema/plan/approve@release
+        uses: step-security/atlas-action/schema/plan/approve@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -662,11 +662,11 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Schema push
         id: push
-        uses: step-security/atlas-action/schema/push@release
+        uses: step-security/atlas-action/schema/push@main
         with:
           working-directory: schema-repo
           env: test
@@ -691,10 +691,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Schema test (success expected)
-        uses: step-security/atlas-action/schema/test@release
+        uses: step-security/atlas-action/schema/test@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -705,7 +705,7 @@ jobs:
       - name: Schema test (failure expected)
         id: test-failure
         continue-on-error: true
-        uses: step-security/atlas-action/schema/test@release
+        uses: step-security/atlas-action/schema/test@main
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -733,11 +733,11 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Script exec
         id: exec
-        uses: step-security/atlas-action/script/exec@release
+        uses: step-security/atlas-action/script/exec@main
         with:
           files: file://scripts/scripts.script.hcl
           url: sqlite://scripts.db
@@ -767,10 +767,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Seed the database
-        uses: step-security/atlas-action/script/exec@release
+        uses: step-security/atlas-action/script/exec@main
         with:
           files: file://scripts/scripts.script.hcl
           url: sqlite://scripts.db
@@ -778,7 +778,7 @@ jobs:
 
       - name: Script loop
         id: loop
-        uses: step-security/atlas-action/script/loop@release
+        uses: step-security/atlas-action/script/loop@main
         with:
           files: file://scripts/scripts.script.hcl
           url: sqlite://scripts.db
@@ -806,11 +806,11 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Script push
         id: push
-        uses: step-security/atlas-action/script/push@release
+        uses: step-security/atlas-action/script/push@main
         with:
           files: file://scripts
           script-name: gha-script-test
@@ -835,10 +835,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Seed the database
-        uses: step-security/atlas-action/script/exec@release
+        uses: step-security/atlas-action/script/exec@main
         with:
           files: file://scripts/scripts.script.hcl
           url: sqlite://scripts.db
@@ -846,7 +846,7 @@ jobs:
 
       - name: Script query
         id: query
-        uses: step-security/atlas-action/script/query@release
+        uses: step-security/atlas-action/script/query@main
         with:
           files: file://scripts/scripts.script.hcl
           url: sqlite://scripts.db
@@ -876,10 +876,10 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Script test
-        uses: step-security/atlas-action/script/test@release
+        uses: step-security/atlas-action/script/test@main
         with:
           working-directory: scripts
           env: dev
@@ -913,11 +913,11 @@ jobs:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Security scan
         id: scan
-        uses: step-security/atlas-action/security/scan@release
+        uses: step-security/atlas-action/security/scan@main
         with:
           urls: postgres://postgres:pass@localhost:5432/postgres?sslmode=disable
 
@@ -936,7 +936,7 @@ jobs:
         uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
-        uses: step-security/atlas-action/setup@release
+        uses: step-security/atlas-action/setup@main
 
       - name: Verify atlas-action
         run: atlas-action --version
