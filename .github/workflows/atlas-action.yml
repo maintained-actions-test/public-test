@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -46,7 +46,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -72,7 +72,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
         uses: step-security/atlas-action/setup@release
@@ -104,7 +104,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
         uses: step-security/atlas-action/setup@release
@@ -133,7 +133,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -162,7 +162,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -205,7 +205,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -274,7 +274,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
         uses: step-security/atlas-action/setup@release
@@ -301,7 +301,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -359,7 +359,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -385,7 +385,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
         uses: step-security/atlas-action/setup@release
@@ -412,7 +412,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -454,7 +454,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -490,7 +490,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -526,7 +526,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -572,7 +572,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -610,7 +610,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -657,7 +657,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -686,7 +686,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -728,7 +728,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -762,7 +762,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -801,7 +801,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -830,7 +830,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -871,7 +871,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -908,7 +908,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           cloud-token: ${{ secrets.ATLAS_TOKEN }}
 
@@ -933,7 +933,7 @@ jobs:
           egress-policy: audit
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
 
       - name: Setup atlas-action
         uses: step-security/atlas-action/setup@release
