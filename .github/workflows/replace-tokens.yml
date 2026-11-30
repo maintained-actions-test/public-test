@@ -1,0 +1,27 @@
+name: replace-tokens
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replace-tokens:
+    runs-on: ubuntu-latest
+    env:
+      GREETING: world
+      TARGET_ENV: production
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Replace tokens
+        uses: step-security/replace-tokens@release
+        with:
+          files: testdata/replace-tokens/template.txt

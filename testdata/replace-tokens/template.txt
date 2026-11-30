@@ -1,0 +1,2 @@
+Hello #{GREETING}#!
+Environment: #{TARGET_ENV}#
