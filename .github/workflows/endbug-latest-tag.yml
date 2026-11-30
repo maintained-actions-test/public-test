@@ -19,6 +19,6 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Latest tag
-        uses: step-security/latest-tag@release
+        uses: step-security/endbug-latest-tag@release
         with:
           ref: test-latest-tag
