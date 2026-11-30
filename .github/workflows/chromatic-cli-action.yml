@@ -1,0 +1,39 @@
+name: chromatic-cli-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromatic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Storybook dependencies
+        run: npm install
+        working-directory: testdata/chromatic-cli-action
+
+      - name: Build Storybook
+        run: npm run build-storybook
+        working-directory: testdata/chromatic-cli-action
+
+      - name: Publish to Chromatic
+        uses: step-security/chromatic-cli-action@release
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          storybookBuildDir: testdata/chromatic-cli-action/storybook-static
+          dryRun: 'true'
