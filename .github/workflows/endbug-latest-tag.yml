@@ -1,0 +1,24 @@
+name: endbug-latest-tag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  latest-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Latest tag
+        uses: step-security/latest-tag@release
+        with:
+          ref: test-latest-tag
