@@ -12,7 +12,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Setup Scalr CLI and Terraform
-        uses: step-security/scalr-action@release
+        uses: step-security/scalr-action@main
         with:
           scalr_hostname: raj-stepsecurity.scalr.io
           scalr_token: ${{ secrets.SCALR_TOKEN }}
