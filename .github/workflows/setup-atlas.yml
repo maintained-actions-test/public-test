@@ -16,7 +16,7 @@ jobs:
           egress-policy: audit
 
       - name: Setup Atlas
-        uses: step-security/setup-atlas@release
+        uses: step-security/setup-atlas@main
         with:
           version: latest
 
