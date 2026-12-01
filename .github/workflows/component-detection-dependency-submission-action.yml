@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Component detection
-        uses: step-security/component-detection-dependency-submission-action@release
+        uses: step-security/component-detection-dependency-submission-action@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           filePath: test-deps
