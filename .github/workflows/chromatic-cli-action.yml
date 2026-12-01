@@ -34,7 +34,7 @@ jobs:
         working-directory: testdata/chromatic-cli-action
 
       - name: Publish to Chromatic
-        uses: step-security/chromatic-cli-action@release
+        uses: step-security/chromatic-cli-action@main
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           storybookBuildDir: testdata/chromatic-cli-action/storybook-static
