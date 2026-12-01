@@ -1,0 +1,27 @@
+name: component-detection-dependency-submission-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  dependency-submission:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Component detection
+        uses: step-security/component-detection-dependency-submission-action@release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          filePath: test-deps
+          detectorsCategories: Npm
