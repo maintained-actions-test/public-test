@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v6
       - name: Get cache dir and key
         id: extcache
-        uses: step-security/cache-extensions@release
+        uses: step-security/cache-extensions@main
         with:
           php-version: "8.3"
           extensions: mbstring, xml, curl
@@ -25,7 +25,7 @@ jobs:
           key: ${{ steps.extcache.outputs.key }}
           restore-keys: ${{ steps.extcache.outputs.key }}
       - name: Setup PHP
-        uses: step-security/setup-php@release
+        uses: step-security/setup-php@main
         with:
           php-version: "8.3"
           extensions: mbstring, xml, curl
