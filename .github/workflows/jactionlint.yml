@@ -10,13 +10,13 @@ jobs:
   jactionlint:
     runs-on: ubuntu-latest
     steps:
-      - name: Harden the runner (Audit all outbound calls)
+      - name: Harden Runner
         uses: step-security/harden-runner@rc
         with:
           egress-policy: audit
 
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -24,4 +24,5 @@ jobs:
         uses: step-security/jactionlint@main
         with:
           online: "false"
+          profile: "correctness"
           annotations: "true"
