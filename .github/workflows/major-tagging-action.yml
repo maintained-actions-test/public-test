@@ -1,0 +1,27 @@
+name: major-tagging-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  major-tagging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create local test tag
+        run: git tag -f v0.0.1
+
+      - name: Move major tag
+        uses: step-security/major-tagging-action@release
