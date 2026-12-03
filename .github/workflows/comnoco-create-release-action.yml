@@ -1,0 +1,28 @@
+name: comnoco-create-release-action
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: write
+jobs:
+  create-release-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Create Release
+        id: create-release
+        uses: step-security/comnoco-create-release-action@release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          tag_name: v0.0.1-test
+          release_name: Test Release v0.0.1
+          body: Test release created by GitHub Actions workflow
+          draft: true
+          prerelease: false
+      - name: Verify Release Created
+        run: |
+          echo "Release ID: ${{ steps.create-release.outputs.id }}"
+          echo "Release URL: ${{ steps.create-release.outputs.html_url }}"
+          [[ -n "${{ steps.create-release.outputs.id }}" ]] || { echo "Error: No release ID returned"; exit 1; }
