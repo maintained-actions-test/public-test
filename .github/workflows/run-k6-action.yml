@@ -1,0 +1,27 @@
+name: run-k6-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run-k6:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup k6
+        uses: step-security/setup-k6-action@v1
+
+      - name: Run k6 tests
+        uses: step-security/run-k6-action@release
+        with:
+          path: testdata/run-k6-action/test.js
