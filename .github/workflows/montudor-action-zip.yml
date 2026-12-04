@@ -19,6 +19,6 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Zip files
-        uses: step-security/montudor-action-zip@release
+        uses: step-security/montudor-action-zip@main
         with:
           args: -r output.zip testdata/montudor-action-zip/
