@@ -1,0 +1,16 @@
+name: action-git-commits-since-release
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+jobs:
+  git-commits-since-release-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Get Git Commits Since Release
+        uses: step-security/action-git-commits-since-release@release
