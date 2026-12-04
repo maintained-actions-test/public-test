@@ -1,0 +1,26 @@
+name: wait-for-jobs
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  long-running-job:
+    name: Long Running Job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate Long Running Task
+        run: sleep 30
+  wait-for-jobs-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Wait for Jobs
+        uses: step-security/wait-for-jobs@release
+        with:
+          gh-token: ${{ github.token }}
+          jobs: Long Running Job
+          interval: '2000'
+          ttl: '5'
