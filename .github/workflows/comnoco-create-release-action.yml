@@ -12,7 +12,7 @@ jobs:
         uses: actions/checkout@v7
       - name: Create Release
         id: create-release
-        uses: step-security/comnoco-create-release-action@release
+        uses: step-security/comnoco-create-release-action@main
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
