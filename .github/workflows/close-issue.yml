@@ -1,0 +1,35 @@
+name: close-issue
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  close-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create test issue
+        id: create-issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          issue_url=$(gh issue create --title "Test: close-issue action" --body "Test issue to be closed by the close-issue action.")
+          issue_number="${issue_url##*/}"
+          echo "issue-number=$issue_number" >> "$GITHUB_OUTPUT"
+
+      - name: Close Issue
+        uses: step-security/close-issue@release
+        with:
+          issue-number: ${{ steps.create-issue.outputs.issue-number }}
+          comment: 'Closed by automated test.'
