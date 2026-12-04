@@ -1,0 +1,21 @@
+name: runs-on-cli
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+jobs:
+  setup-cli-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup RunsOn CLI
+        uses: step-security/runs-on-cli@release
+        with:
+          version: latest
+      - name: Verify RunsOn CLI Installed
+        run: |
+          which roc || { echo "Error: roc binary not found in PATH"; exit 1; }
+          roc version
+          echo "RunsOn CLI installed successfully"
