@@ -1,0 +1,33 @@
+name: aschmidtrl-attach-labels
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  attach-labels-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Get Pull Request Number
+        id: get-pr-number
+        run: |
+          PR_NUMBER=$(gh pr list --limit 1 --json number --jq '.[0].number' || echo "1")
+          echo "pr-number=$PR_NUMBER" >> $GITHUB_OUTPUT
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Attach Labels
+        uses: step-security/aschmidtrl-attach-labels@release
+        with:
+          labels: enhancement
+          number: ${{ steps.get-pr-number.outputs.pr-number }}
+          token: ${{ github.token }}
+      - name: Verify Label Attached
+        run: |
+          PR_NUMBER="${{ steps.get-pr-number.outputs.pr-number }}"
+          gh pr view "$PR_NUMBER" --json url,labels --jq '"PR: \(.url)\nLabels: \([.labels[].name] | join(", "))"'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
