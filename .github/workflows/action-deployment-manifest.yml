@@ -1,0 +1,28 @@
+name: action-deployment-manifest
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+jobs:
+  deployment-manifest-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Configure AWS Credentials
+        uses: step-security/configure-aws-credentials@release
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+      - name: Deployment Manifest
+        uses: step-security/action-deployment-manifest@release
+        with:
+          command: addNewDeployable
+          version: '1.0.0'
+          actor: ${{ github.actor }}
+          deployables: my-service
+          deployableTable: deployment-manifest-deployable
+          deployedTable: deployment-manifest-deployed
+          awsRegion: ap-south-1
