@@ -1,0 +1,51 @@
+name: vault-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vault-action:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Start Vault
+        run: |
+          docker run -d --name vault \
+            -p 8200:8200 \
+            -e VAULT_DEV_ROOT_TOKEN_ID=testtoken \
+            -e SKIP_SETCAP=true \
+            -e 'VAULT_LOCAL_CONFIG={"disable_mlock": true}' \
+            --privileged \
+            hashicorp/vault:2.0.0
+          until curl -sf http://localhost:8200/v1/sys/health; do sleep 1; done
+          curl -sf -X POST \
+            -H "X-Vault-Token: testtoken" \
+            -H "Content-Type: application/json" \
+            http://localhost:8200/v1/secret/data/test \
+            -d '{"data":{"password":"test123"}}'
+
+      - name: Fetch Vault Secrets
+        uses: step-security/vault-action@release
+        with:
+          url: http://localhost:8200
+          token: testtoken
+          secrets: |
+            secret/data/test password | TEST_SECRET ;
+
+      - name: Verify secret
+        run: |
+          if [ "$TEST_SECRET" != "test123" ]; then
+            echo "Secret mismatch: expected 'test123', got '$TEST_SECRET'"
+            exit 1
+          fi
+          echo "Secret fetched successfully"
