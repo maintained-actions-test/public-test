@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Expose environment variables
-        uses: step-security/github-env-vars-action@release
+        uses: step-security/github-env-vars-action@main
 
       - name: Print environment variables
         run: |
