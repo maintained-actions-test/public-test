@@ -18,7 +18,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Wait for Jobs
-        uses: step-security/wait-for-jobs@release
+        uses: step-security/wait-for-jobs@main
         with:
           gh-token: ${{ github.token }}
           jobs: Long Running Job
