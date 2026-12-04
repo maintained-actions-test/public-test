@@ -29,7 +29,7 @@ jobs:
           echo "issue-number=$issue_number" >> "$GITHUB_OUTPUT"
 
       - name: Close Issue
-        uses: step-security/close-issue@release
+        uses: step-security/peter-evans-close-issue@main
         with:
           issue-number: ${{ steps.create-issue.outputs.issue-number }}
           comment: 'Closed by automated test.'
