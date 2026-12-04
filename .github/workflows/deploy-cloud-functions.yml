@@ -1,0 +1,27 @@
+name: deploy-cloud-functions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-cloud-functions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Deploy to Cloud Functions
+        uses: step-security/deploy-cloud-functions@release
+        with:
+          name: test-function
+          runtime: nodejs20
+          project_id: test-project
+          region: us-central1
