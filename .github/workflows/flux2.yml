@@ -1,0 +1,25 @@
+name: flux2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flux2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flux CLI
+        uses: step-security/flux2@release
+
+      - name: Verify Flux CLI
+        run: flux version --client
