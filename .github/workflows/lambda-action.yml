@@ -1,0 +1,28 @@
+name: lambda-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lambda-action:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Deploy Lambda
+        uses: step-security/lambda-action@release
+        with:
+          aws_region: us-east-1
+          aws_access_key_id: test-key-id
+          aws_secret_access_key: test-secret-key
+          function_name: test-function
+          zip_file: /dev/null
