@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run Pylint
-        uses: step-security/action-pylint@release
+        uses: step-security/action-pylint@main
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           reporter: github-pr-check
