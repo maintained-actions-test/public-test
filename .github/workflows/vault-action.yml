@@ -35,7 +35,7 @@ jobs:
             -d '{"data":{"password":"test123"}}'
 
       - name: Fetch Vault Secrets
-        uses: step-security/vault-action@release
+        uses: step-security/vault-action@main
         with:
           url: http://localhost:8200
           token: testtoken
