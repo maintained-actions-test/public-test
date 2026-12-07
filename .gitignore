@@ -155,3 +155,6 @@ go.work.sum
 
 ### Mac
 .DS_Store
+
+# Test reporter generated output
+packages/test-reporter/reports/
