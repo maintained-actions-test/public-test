@@ -1,0 +1,23 @@
+name: calendar-version-action
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+jobs:
+  calendar-version-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Generate Calendar Version
+        id: calendar-version
+        uses: step-security/calendar-version-action@release
+        with:
+          format: '%NOW%.%MICRO%'
+          dateFormat: YYYY.0M
+          tag: 'false'
+      - name: Print Version Output
+        run: |
+          echo "Generated version: ${{ steps.calendar-version.outputs.version }}"
+          [[ -n "${{ steps.calendar-version.outputs.version }}" ]] || { echo "Error: No version output returned"; exit 1; }
