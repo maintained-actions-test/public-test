@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup Flux CLI
-        uses: step-security/fluxcd-flux2@release
+        uses: step-security/fluxcd-flux2@main
 
       - name: Verify Flux CLI
         run: flux version --client
