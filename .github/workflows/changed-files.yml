@@ -19,8 +19,8 @@ jobs:
         id: changed-files-recover-deleted-files
         uses: step-security/changed-files@main
         with:
-          base_sha: eb2c9fd4a1981407cbbd01d32215577a2e0dc483
-          sha: 5e8543399ce9dbbe5baa568b545406602f440d01
+          base_sha: f4ad7eccc6e0ff31142bc536b3aa970365534b59
+          sha: 497b71bcb4c86557f924c9ac7bd68615131f2253
           recover_deleted_files: true
           fetch_depth: 60000
       - name: Show output
