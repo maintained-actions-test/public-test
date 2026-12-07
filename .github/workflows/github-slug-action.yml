@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run github-slug-action
-        uses: step-security/github-slug-action@release
+        uses: step-security/github-slug-action@main
         with:
           prefix: TEST_
           slug-maxlength: '63'
