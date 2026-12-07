@@ -19,7 +19,7 @@ jobs:
       - name: Install NX in workspace
         run: npm install --prefix testdata/action-nx-command nx
       - name: Run NX Command
-        uses: step-security/action-nx-command@release
+        uses: step-security/action-nx-command@main
         with:
           command: showAffectedList
           targets: build
