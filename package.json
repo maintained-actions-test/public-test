@@ -26,7 +26,7 @@
     "matcher": "^4.0.0"
   },
   "workspaces": [
-    "packages/*"
+    "packages/background-action"
   ],
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
