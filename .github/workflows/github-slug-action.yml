@@ -1,0 +1,36 @@
+name: github-slug-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  github-slug-action:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run github-slug-action
+        uses: step-security/github-slug-action@release
+        with:
+          prefix: TEST_
+          slug-maxlength: '63'
+          short-length: '8'
+
+      - name: Print slug variables
+        run: |
+          echo "GITHUB_REPOSITORY_SLUG=$TEST_GITHUB_REPOSITORY_SLUG"
+          echo "GITHUB_REF_SLUG=$TEST_GITHUB_REF_SLUG"
+          echo "GITHUB_REF_NAME_SLUG=$TEST_GITHUB_REF_NAME_SLUG"
+          echo "GITHUB_REF_POINT=$TEST_GITHUB_REF_POINT"
+          echo "GITHUB_REPOSITORY_OWNER_PART=$TEST_GITHUB_REPOSITORY_OWNER_PART"
+          echo "GITHUB_REPOSITORY_NAME_PART=$TEST_GITHUB_REPOSITORY_NAME_PART"
+          echo "GITHUB_SHA_SHORT=$TEST_GITHUB_SHA_SHORT"
