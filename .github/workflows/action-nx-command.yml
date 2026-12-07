@@ -1,0 +1,26 @@
+name: action-nx-command
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+jobs:
+  nx-command-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install NX in workspace
+        run: npm install --prefix testdata/action-nx-command nx
+      - name: Run NX Command
+        uses: step-security/action-nx-command@release
+        with:
+          command: showAffectedList
+          targets: build
+          workingDirectory: testdata/action-nx-command
