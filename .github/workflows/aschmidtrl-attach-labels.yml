@@ -20,7 +20,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Attach Labels
-        uses: step-security/aschmidtrl-attach-labels@release
+        uses: step-security/aschmidtrl-attach-labels@main
         with:
           labels: enhancement
           number: ${{ steps.get-pr-number.outputs.pr-number }}
