@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup TinyGo
-        uses: step-security/setup-tinygo@release
+        uses: step-security/setup-tinygo@main
         with:
           tinygo-version: '0.40.1'
           install-binaryen: 'true'
