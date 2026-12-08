@@ -11,7 +11,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Deployment Manifest
-        uses: step-security/action-deployment-manifest@release
+        uses: step-security/action-deployment-manifest@main
         with:
           command: addNewDeployable
           version: '1.0.0'
