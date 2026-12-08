@@ -20,7 +20,7 @@ jobs:
 
       - name: Parse issue body
         id: issue-parser
-        uses: step-security/github-issue-parser@release
+        uses: step-security/github-issue-parser@main
         with:
           template-path: .github/ISSUE_TEMPLATE/bug-report.yml
           issue-body: |
