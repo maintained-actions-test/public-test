@@ -1,0 +1,40 @@
+name: github-issue-parser
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  github-issue-parser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Parse issue body
+        id: issue-parser
+        uses: step-security/github-issue-parser@release
+        with:
+          template-path: .github/ISSUE_TEMPLATE/bug-report.yml
+          issue-body: |
+            ### Favorite dish
+
+            Pizza
+
+            ### Preferred color
+
+            - [x] Red
+            - [ ] Green
+            - [x] Blue
+
+      - name: Show parsed result
+        run: echo "$JSON_STRING"
+        env:
+          JSON_STRING: ${{ steps.issue-parser.outputs.jsonString }}
