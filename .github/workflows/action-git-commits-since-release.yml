@@ -13,4 +13,4 @@ jobs:
         with:
           fetch-depth: 0
       - name: Get Git Commits Since Release
-        uses: step-security/action-git-commits-since-release@release
+        uses: step-security/action-git-commits-since-release@main
