@@ -1,0 +1,29 @@
+name: setup-tinygo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup-tinygo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup TinyGo
+        uses: step-security/setup-tinygo@release
+        with:
+          tinygo-version: '0.40.1'
+          install-binaryen: 'true'
+          binaryen-version: '129'
+
+      - name: Verify TinyGo
+        run: tinygo version
