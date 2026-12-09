@@ -6,7 +6,9 @@ jobs:
     lint-workflows:
         runs-on: ubuntu-latest
         steps:
+            - name: Checkout
+              uses: actions/checkout@v4
             - name: linting
               uses: step-security/action-actionlint@main
-              with: 
+              with:
                   github_token: ${{secrets.GITHUB_TOKEN}}
