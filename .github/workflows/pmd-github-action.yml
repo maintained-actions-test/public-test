@@ -1,0 +1,34 @@
+name: pmd-github-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pmd:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Run PMD
+        uses: step-security/pmd-github-action@release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          rulesets: ruleset.xml
+          sourcePath: pmd-test
+          analyzeModifiedFilesOnly: 'false'
+          createGitHubAnnotations: 'false'
