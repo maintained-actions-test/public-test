@@ -11,7 +11,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup RunsOn CLI
-        uses: step-security/runs-on-cli@release
+        uses: step-security/runs-on-cli@main
         with:
           version: latest
       - name: Verify RunsOn CLI Installed
