@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Deploy Lambda
-        uses: step-security/lambda-action@release
+        uses: step-security/lambda-action@main
         with:
           aws_region: us-east-1
           aws_access_key_id: test-key-id
