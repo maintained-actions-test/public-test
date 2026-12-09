@@ -12,7 +12,7 @@ jobs:
         uses: actions/checkout@v7
       - name: Generate Calendar Version
         id: calendar-version
-        uses: step-security/calendar-version-action@release
+        uses: step-security/calendar-version-action@main
         with:
           format: '%NOW%.%MICRO%'
           dateFormat: YYYY.0M
