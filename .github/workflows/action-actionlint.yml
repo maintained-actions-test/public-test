@@ -12,3 +12,5 @@ jobs:
               uses: step-security/action-actionlint@main
               with:
                   github_token: ${{secrets.GITHUB_TOKEN}}
+                  fail_level: error                                                                                                           
+                  level: warning  
