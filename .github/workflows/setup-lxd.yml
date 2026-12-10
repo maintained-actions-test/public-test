@@ -1,0 +1,25 @@
+name: setup-lxd
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup-lxd:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup LXD
+        uses: step-security/setup-lxd@release
+
+      - name: Verify LXD
+        run: lxc --version
