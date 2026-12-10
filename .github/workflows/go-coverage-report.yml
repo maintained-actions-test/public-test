@@ -1,0 +1,41 @@
+name: go-coverage-report
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  go-coverage-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Run tests with coverage
+        run: go test -coverprofile=coverage.txt ./...
+        working-directory: testdata/go-coverage-report
+
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-coverage
+          path: testdata/go-coverage-report/coverage.txt
+
+      - name: Go Coverage Report
+        uses: step-security/go-coverage-report@release
+        with:
+          skip-comment: 'true'
+          root-package: example.com/go-coverage-report-test
