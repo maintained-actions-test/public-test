@@ -1,0 +1,31 @@
+name: pnpm-setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pnpm-setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm with runtime
+        uses: step-security/pnpm-setup@release
+        with:
+          version: 12.0.0
+          runtime: node@22
+          install: 'false'
+
+      - name: Verify installation
+        run: |
+          pnpm --version
+          node --version
