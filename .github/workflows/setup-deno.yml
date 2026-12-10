@@ -1,0 +1,19 @@
+name: setup-deno
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+jobs:
+  setup-deno-main:
+    name: Setup Deno (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Deno
+        uses: step-security/setup-deno@release
+        with:
+          deno-version: "2.x"
+      - name: Print Deno version
+        run: deno --version
