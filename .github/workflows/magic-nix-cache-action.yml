@@ -12,7 +12,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@release
+        uses: DeterminateSystems/nix-installer-action@main
       - name: Magic Nix Cache
         uses: step-security/magic-nix-cache-action@release
         with:
