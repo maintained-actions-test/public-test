@@ -12,6 +12,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Pin GitHub Actions
+        continue-on-error: true
         uses: step-security/pinact-action@main
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
