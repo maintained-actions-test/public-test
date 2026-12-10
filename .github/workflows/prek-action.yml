@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run prek
-        uses: step-security/prek-action@release
+        uses: step-security/prek-action@main
         with:
           extra-args: '--all-files'
           show-verbose-logs: 'true'
