@@ -1,0 +1,18 @@
+name: styfle-cancel-workflow-action
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  actions: write
+jobs:
+  styfle-cancel-workflow-action-release:
+    name: Cancel Workflow Action
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel Previous Runs
+        uses: step-security/styfle-cancel-workflow-action@release
+        with:
+          access_token: ${{ secrets.GITHUB_TOKEN }}
+          ignore_sha: "true"
+      - name: Sleep (target for next run to cancel)
+        run: sleep 60
