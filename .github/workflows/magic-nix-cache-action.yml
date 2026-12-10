@@ -1,0 +1,21 @@
+name: magic-nix-cache-action
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+jobs:
+  magic-nix-cache-action-main:
+    name: Magic Nix Cache Action (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Install Nix
+        uses: step-security/nix-installer-action@release
+      - name: Magic Nix Cache
+        uses: step-security/magic-nix-cache-action@release
+        with:
+          upstream-cache: "https://cache.nixos.org"
+      - name: Verify Nix
+        run: nix --version
