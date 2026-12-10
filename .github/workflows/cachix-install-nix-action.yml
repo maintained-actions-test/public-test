@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Install Nix
-        uses: step-security/cachix-install-nix-action@release
+        uses: step-security/cachix-install-nix-action@main
         with:
           enable_kvm: false
 
