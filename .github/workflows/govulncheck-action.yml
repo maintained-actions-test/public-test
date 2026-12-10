@@ -1,0 +1,25 @@
+name: govulncheck-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run govulncheck
+        uses: step-security/govulncheck-action@release
+        with:
+          repo-checkout: false
+          work-dir: testdata/govulncheck-action
