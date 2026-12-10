@@ -1,0 +1,27 @@
+name: cachix-install-nix-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-nix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: step-security/cachix-install-nix-action@release
+        with:
+          enable_kvm: false
+
+      - name: Verify Nix
+        run: nix --version
