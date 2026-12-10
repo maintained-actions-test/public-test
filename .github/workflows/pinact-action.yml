@@ -1,0 +1,19 @@
+name: pinact-action
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: write
+jobs:
+  pinact-action-main:
+    name: Pinact Action (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Pin GitHub Actions
+        uses: step-security/pinact-action@release
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          fix: "true"
+          skip_push: "true"
