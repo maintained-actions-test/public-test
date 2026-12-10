@@ -1,0 +1,25 @@
+name: prek-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prek-action:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run prek
+        uses: step-security/prek-action@release
+        with:
+          extra-args: '--all-files'
+          show-verbose-logs: 'true'
