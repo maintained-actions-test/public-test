@@ -59,12 +59,6 @@ jobs:
     name: S3 Upload (main)
     runs-on: ubuntu-latest
     steps:
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-south-1
       - name: Create test file
         run: echo "test" > test-upload.txt
       - name: S3 Upload
