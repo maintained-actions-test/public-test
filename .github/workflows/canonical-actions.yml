@@ -27,7 +27,7 @@ jobs:
               plugin: nil
           EOF
       - name: Build Snap
-        uses: step-security/canonical-actions/build-snap@main
+        uses: step-security/canonical-actions/build-snap@release
         with:
           publish: "false"
           review: "false"
@@ -40,7 +40,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Get Changed Files
-        uses: step-security/canonical-actions/changed-files@main
+        uses: step-security/canonical-actions/changed-files@release
         with:
           base-ref: main
           head-ref: ${{ github.ref }}
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Close Snap Channel
-        uses: step-security/canonical-actions/close-snap@main
+        uses: step-security/canonical-actions/close-snap@release
         with:
           name: stepsecurity-test-snap
           channel: edge
@@ -68,7 +68,7 @@ jobs:
       - name: Create test file
         run: echo "test" > test-upload.txt
       - name: S3 Upload
-        uses: step-security/canonical-actions/s3-upload@main
+        uses: step-security/canonical-actions/s3-upload@release
         with:
           path: test-upload.txt
           bucket: test-bucket-maintatined-actions
