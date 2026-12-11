@@ -1,0 +1,65 @@
+name: getsentry-github-workflows
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+jobs:
+  danger-main:
+    name: Danger JS (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Run Danger JS
+        uses: step-security/getsentry-github-workflows/danger@main
+        with:
+          api-token: ${{ secrets.GITHUB_TOKEN }}
+          skip-checkout: "true"
+  pr-classifiers-main:
+    name: PR Classifiers (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Classify PR
+        uses: step-security/getsentry-github-workflows/pr-classifiers@main
+        with:
+          app-client-id: ${{ secrets.APP_CLIENT_ID }}
+          app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          ai-gateway-api-key: ${{ secrets.AI_GATEWAY_API_KEY }}
+          publish-label: "false"
+          publish-comment: "false"
+  skip-ci-main:
+    name: Skip CI (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Skip CI
+        id: skip-ci
+        uses: step-security/getsentry-github-workflows/skip-ci@main
+        with:
+          api-token: ${{ secrets.GITHUB_TOKEN }}
+          paths: |
+            **/*.md
+            **/*.txt
+  updater-main:
+    name: Dependency Updater (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update Dependency
+        uses: step-security/getsentry-github-workflows/updater@main
+        with:
+          path: "sentry-cli"
+          name: "sentry-cli"
+          api-token: ${{ secrets.GITHUB_TOKEN }}
+  validate-pr-main:
+    name: Validate PR (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR
+        uses: step-security/getsentry-github-workflows/validate-pr@main
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
