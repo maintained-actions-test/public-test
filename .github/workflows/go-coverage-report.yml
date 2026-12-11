@@ -35,7 +35,7 @@ jobs:
           path: testdata/go-coverage-report/coverage.txt
 
       - name: Go Coverage Report
-        uses: step-security/go-coverage-report@release
+        uses: step-security/go-coverage-report@main
         with:
           skip-comment: 'true'
           root-package: example.com/go-coverage-report-test
