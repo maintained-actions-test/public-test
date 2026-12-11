@@ -16,7 +16,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Run Danger JS
-        uses: step-security/getsentry-github-workflows/danger@main
+        uses: step-security/getsentry-github-workflows/danger@release
         with:
           api-token: ${{ secrets.GITHUB_TOKEN }}
           skip-checkout: "true"
@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Classify PR
-        uses: step-security/getsentry-github-workflows/pr-classifiers@main
+        uses: step-security/getsentry-github-workflows/pr-classifiers@release
         with:
           app-client-id: ${{ secrets.APP_CLIENT_ID }}
           app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
@@ -38,7 +38,7 @@ jobs:
     steps:
       - name: Check Skip CI
         id: skip-ci
-        uses: step-security/getsentry-github-workflows/skip-ci@main
+        uses: step-security/getsentry-github-workflows/skip-ci@release
         with:
           api-token: ${{ secrets.GITHUB_TOKEN }}
           paths: |
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Update Dependency
-        uses: step-security/getsentry-github-workflows/updater@main
+        uses: step-security/getsentry-github-workflows/updater@release
         with:
           path: "sentry-cli"
           name: "sentry-cli"
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate PR
-        uses: step-security/getsentry-github-workflows/validate-pr@main
+        uses: step-security/getsentry-github-workflows/validate-pr@release
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
