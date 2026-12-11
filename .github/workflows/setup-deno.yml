@@ -12,7 +12,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Setup Deno
-        uses: step-security/setup-deno@release
+        uses: step-security/setup-deno@main
         with:
           deno-version: "2.x"
       - name: Print Deno version
