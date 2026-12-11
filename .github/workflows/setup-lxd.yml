@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup LXD
-        uses: step-security/setup-lxd@release
+        uses: step-security/setup-lxd@main
 
       - name: Verify LXD
         run: lxc --version
