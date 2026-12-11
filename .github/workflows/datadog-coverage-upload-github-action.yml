@@ -33,7 +33,7 @@ jobs:
           EOF
 
       - name: Upload coverage
-        uses: step-security/datadog-coverage-upload-github-action@release
+        uses: step-security/datadog-coverage-upload-github-action@main
         with:
           api_key: ${{ secrets.GITHUB_TOKEN }}
           files: coverage
