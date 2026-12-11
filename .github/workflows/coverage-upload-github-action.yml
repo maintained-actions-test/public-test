@@ -1,0 +1,42 @@
+name: coverage-upload-github-action
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create sample coverage report
+        run: |
+          mkdir -p coverage
+          cat > coverage/lcov.info << 'EOF'
+          TN:
+          SF:src/index.js
+          DA:1,1
+          DA:2,1
+          DA:3,0
+          LF:3
+          LH:2
+          end_of_record
+          EOF
+
+      - name: Upload coverage
+        uses: step-security/coverage-upload-github-action@release
+        with:
+          api_key: ${{ secrets.GITHUB_TOKEN }}
+          files: coverage
+          flags: type:unit-tests
+          format: lcov
+          extra-args: --dry-run
