@@ -19,6 +19,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build and inspect package
-        uses: step-security/build-and-inspect-python-package@release
+        uses: step-security/build-and-inspect-python-package@main
         with:
           path: test-python-package
