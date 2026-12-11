@@ -25,7 +25,7 @@ jobs:
           java-version: '17'
 
       - name: Run PMD
-        uses: step-security/pmd-github-action@release
+        uses: step-security/pmd-github-action@main
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           rulesets: ruleset.xml
