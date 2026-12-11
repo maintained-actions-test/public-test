@@ -1,0 +1,24 @@
+name: build-and-inspect-python-package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build and inspect package
+        uses: step-security/build-and-inspect-python-package@release
+        with:
+          path: test-python-package
