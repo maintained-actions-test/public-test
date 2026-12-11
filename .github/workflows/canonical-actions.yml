@@ -1,0 +1,76 @@
+name: canonical-actions
+on:
+  workflow_dispatch:
+    inputs: {}
+permissions:
+  contents: read
+jobs:
+  build-snap-main:
+    name: Build Snap (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Create minimal snapcraft.yaml
+        run: |
+          mkdir -p snap
+          cat > snap/snapcraft.yaml <<'EOF'
+          name: test-snap
+          version: '0.1'
+          summary: Test snap
+          description: Minimal test snap for CI
+          base: core22
+          grade: devel
+          confinement: devmode
+          parts:
+            empty:
+              plugin: nil
+          EOF
+      - name: Build Snap
+        uses: step-security/canonical-actions/build-snap@main
+        with:
+          publish: "false"
+          review: "false"
+  changed-files-main:
+    name: Changed Files (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Get Changed Files
+        uses: step-security/canonical-actions/changed-files@main
+        with:
+          base-ref: main
+          head-ref: ${{ github.ref }}
+  close-snap-main:
+    name: Close Snap Channel (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close Snap Channel
+        uses: step-security/canonical-actions/close-snap@main
+        with:
+          name: stepsecurity-test-snap
+          channel: edge
+          snapcraft-token: ${{ secrets.SNAPCRAFT_TOKEN }}
+          snapcraft-channel: stable
+  s3-upload-main:
+    name: S3 Upload (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+      - name: Create test file
+        run: echo "test" > test-upload.txt
+      - name: S3 Upload
+        uses: step-security/canonical-actions/s3-upload@main
+        with:
+          path: test-upload.txt
+          bucket: test-bucket-maintatined-actions
+          prefix: test/
+          public: "false"
