@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Upload context resources
-        uses: step-security/hex-action-context-toolkit@release
+        uses: step-security/hex-action-context-toolkit@main
         env:
           GITHUB_TOKEN: ${{ github.token }}
         with:
