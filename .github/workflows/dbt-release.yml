@@ -26,9 +26,6 @@ jobs:
           version_number: '1.0.0'
           versions_published: '0.9.0,0.9.1'
 
-      - name: Print next version
-        run: echo "Next version: ${{ steps.next-version.outputs.internal_release_version }}"
-
       - name: Latest Wrangler
         id: latest-wrangler
         uses: step-security/dbt-release/latest-wrangler@release
@@ -37,5 +34,3 @@ jobs:
           new_version: '1.9.0'
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Print tags
-        run: echo "Tags: ${{ steps.latest-wrangler.outputs.fully_qualified_tags }}"
