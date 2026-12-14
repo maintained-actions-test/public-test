@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Cancel Previous Runs
-        uses: step-security/styfle-cancel-workflow-action@release
+        uses: step-security/styfle-cancel-workflow-action@main
         with:
           access_token: ${{ secrets.GITHUB_TOKEN }}
           ignore_sha: "true"
