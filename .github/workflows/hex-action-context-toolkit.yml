@@ -1,0 +1,29 @@
+name: hex-action-context-toolkit
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  hex-context-toolkit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Upload context resources
+        uses: step-security/hex-action-context-toolkit@release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config_file: hex_context.config.json
+          comment_on_pr: true
