@@ -37,8 +37,13 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Latest Wrangler
+        id: latest-wrangler
         uses: step-security/dbt-release/latest-wrangler@release
         with:
           package_name: dbt-core
           new_version: '1.9.0'
           github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Print tags
+        run: |
+          echo "Tags: ${{ steps.latest-wrangler.outputs.fully_qualified_tags }}"
