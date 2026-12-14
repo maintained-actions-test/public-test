@@ -1,0 +1,41 @@
+name: dbt-release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  dbt-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Get Next Cloud Release Version
+        id: next-version
+        uses: step-security/dbt-release/next-cloud-release-version@release
+        with:
+          version_number: '1.0.0'
+          versions_published: '0.9.0,0.9.1'
+
+      - name: Print next version
+        run: echo "Next version: ${{ steps.next-version.outputs.internal_release_version }}"
+
+      - name: Latest Wrangler
+        id: latest-wrangler
+        uses: step-security/dbt-release/latest-wrangler@release
+        with:
+          package_name: dbt-core
+          new_version: '1.9.0'
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Print tags
+        run: echo "Tags: ${{ steps.latest-wrangler.outputs.fully_qualified_tags }}"
