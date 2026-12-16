@@ -48,3 +48,20 @@ jobs:
         shell: bash
         run: rm -rf test-cache
 
+      # --------------------------------------
+      # Restore-only using direct sub-action call
+      - name: Restore cache only
+        uses: step-security/s3-actions-cache/restore@main
+        with:
+          endpoint: ${{ secrets.ENDPOINT }}
+          bucket: ${{ secrets.BUCKET }}
+          key: ${{ runner.os }}-save-only-${{ github.run_id }}
+          path: test-cache
+
+      # --------------------------------------
+      # Validate restored content
+      - name: Validate restored test-cache
+        shell: bash
+        run: |
+          echo "Validating test-cache folder content..."
+          cat test-cache/test.txt
