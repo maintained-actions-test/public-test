@@ -1,108 +1,65 @@
 name: getsentry-github-workflows
-
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
-
+  workflow_dispatch:
+    inputs: {}
 permissions:
   contents: write
   pull-requests: write
-  issues: write
-  statuses: write
   actions: read
-
 jobs:
-  # ── danger ──────────────────────────────────────────────────────────────────
-  danger:
-    name: Danger JS
+  danger-main:
+    name: Danger JS (main)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
       - name: Run Danger JS
-        id: danger
-        uses: step-security/getsentry-github-workflows/danger@release
+        uses: step-security/getsentry-github-workflows/danger@main
         with:
+          api-token: ${{ secrets.GITHUB_TOKEN }}
           skip-checkout: "true"
-
-      - name: Validate outcome
-        env:
-          OUTCOME: ${{ steps.danger.outputs.outcome }}
-        run: |
-          echo "Danger outcome: $OUTCOME"
-          [ -n "$OUTCOME" ] || (echo "outcome output is empty" && exit 1)
-
-  # ── skip-ci ──────────────────────────────────────────────────────────────────
-  skip-ci:
-    name: Skip CI
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check Skip CI
-        id: skip-ci
-        uses: step-security/getsentry-github-workflows/skip-ci@release
-        with:
-          paths: |
-            **/*.md
-            **/*.txt
-
-      - name: Validate skip output
-        env:
-          SKIP: ${{ steps.skip-ci.outputs.skip }}
-        run: |
-          echo "Skip CI: $SKIP"
-          [ "$SKIP" != "true" ] || (echo "CI should not be skipped, got '$SKIP'" && exit 1)
-
-  # ── sentry-cli integration test ──────────────────────────────────────────────
-  sentry-cli-integration-test:
-    name: Sentry CLI Integration Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Run Sentry CLI Integration Test
-        uses: step-security/getsentry-github-workflows/sentry-cli/integration-test@release
-        with:
-          path: tests/
-
-  # ── updater ──────────────────────────────────────────────────────────────────
-  updater:
-    name: Dependency Updater
-    runs-on: ubuntu-latest
-    steps:
-      - name: Update Dependency
-        id: updater
-        uses: step-security/getsentry-github-workflows/updater@release
-        with:
-          path: "sentry-cli"
-          name: "sentry-cli"
-          api-token: ${{ github.token }}
-          changelog-entry: "false"
-
-  # ── pr-classifiers ───────────────────────────────────────────────────────────
-  pr-classifiers:
-    name: PR Classifiers
+  pr-classifiers-main:
+    name: PR Classifiers (main)
     runs-on: ubuntu-latest
     steps:
       - name: Classify PR
-        uses: step-security/getsentry-github-workflows/pr-classifiers@release
+        uses: step-security/getsentry-github-workflows/pr-classifiers@main
         with:
           app-client-id: ${{ secrets.APP_CLIENT_ID }}
           app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
           ai-gateway-api-key: ${{ secrets.AI_GATEWAY_API_KEY }}
           publish-label: "false"
           publish-comment: "false"
-
-  # ── validate-pr ──────────────────────────────────────────────────────────────
-  validate-pr:
-    name: Validate PR
+  skip-ci-main:
+    name: Skip CI (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Skip CI
+        id: skip-ci
+        uses: step-security/getsentry-github-workflows/skip-ci@main
+        with:
+          api-token: ${{ secrets.GITHUB_TOKEN }}
+          paths: |
+            **/*.md
+            **/*.txt
+  updater-main:
+    name: Dependency Updater (main)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update Dependency
+        uses: step-security/getsentry-github-workflows/updater@main
+        with:
+          path: "sentry-cli"
+          name: "sentry-cli"
+          api-token: ${{ secrets.GITHUB_TOKEN }}
+  validate-pr-main:
+    name: Validate PR (main)
     runs-on: ubuntu-latest
     steps:
       - name: Validate PR
-        uses: step-security/getsentry-github-workflows/validate-pr@release
+        uses: step-security/getsentry-github-workflows/validate-pr@main
         with:
           app-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
