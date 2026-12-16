@@ -5,7 +5,7 @@ on:
 
 jobs:
   prerun:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -29,7 +29,7 @@ jobs:
           echo "prerun result: $RESULT"
 
   parse-workspace:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -55,7 +55,7 @@ jobs:
           echo "$BUILD_INFO" | jq -e '.[0].name == "test_location"'
 
   dagster-cloud-cli:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -74,7 +74,7 @@ jobs:
           command: --help
 
   dg-cli:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -93,7 +93,7 @@ jobs:
           command: --help
 
   copy-template:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -117,7 +117,7 @@ jobs:
           cat Dockerfile
 
   ci-init:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -136,11 +136,12 @@ jobs:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
           DAGSTER_CLOUD_ORGANIZATION: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
         with:
+          location_names: '["test_location"]'
           project_dir: .
           dagster_cloud_yaml_path: dagster_cloud.yaml
 
   dg-deploy-init:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -159,10 +160,11 @@ jobs:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
           DAGSTER_CLOUD_ORGANIZATION: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
         with:
+          location_names: '["test_location"]'
           project_dir: .
 
   registry-info:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -184,7 +186,7 @@ jobs:
           deployment: prod
 
   get-branch-deployment:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -206,7 +208,7 @@ jobs:
           source_directory: .
 
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -230,7 +232,7 @@ jobs:
           image_tag: test-tag
 
   notify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -252,10 +254,11 @@ jobs:
           deployment: prod
           location: '{"name": "test_location", "build_folder": ".", "registry": "example.com/test/registry", "location_file": "dagster_cloud.yaml"}'
           image_tag: test-tag
+          pr: '1'
           action: pending
 
   run:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -279,7 +282,7 @@ jobs:
           job_name: test_job
 
   serverless-prod-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -301,7 +304,7 @@ jobs:
           checkout_repo: false
 
   serverless-branch-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -323,7 +326,7 @@ jobs:
           checkout_repo: false
 
   hybrid-prod-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -345,7 +348,7 @@ jobs:
           checkout_repo: false
 
   hybrid-branch-deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -367,7 +370,7 @@ jobs:
           checkout_repo: false
 
   launch-job:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -389,7 +392,7 @@ jobs:
           job_name: test_job
 
   build-deploy-python-executable:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
