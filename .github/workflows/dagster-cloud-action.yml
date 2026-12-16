@@ -1,0 +1,411 @@
+name: dagster-cloud-action
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prerun:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: prerun
+        id: prerun
+        uses: step-security/dagster-cloud-action/actions/utils/prerun@release
+
+      - name: Verify outputs
+        env:
+          RESULT: ${{ steps.prerun.outputs.result }}
+        run: |
+          test -n "$RESULT" && test "$RESULT" != "skip"
+          echo "prerun result: $RESULT"
+
+  parse-workspace:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: parse-workspace
+        id: parse
+        uses: step-security/dagster-cloud-action/actions/utils/parse_workspace@release
+        with:
+          dagster_cloud_file: dagster_cloud.yaml
+
+      - name: Verify outputs
+        env:
+          BUILD_INFO: ${{ steps.parse.outputs.build_info }}
+        run: |
+          echo "$BUILD_INFO"
+          echo "$BUILD_INFO" | jq -e '.[0].name == "test_location"'
+
+  dagster-cloud-cli:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: dagster-cloud-cli
+        id: cli
+        uses: step-security/dagster-cloud-action/actions/utils/dagster-cloud-cli@release
+        with:
+          command: --help
+
+  dg-cli:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: dg-cli
+        id: dg
+        uses: step-security/dagster-cloud-action/actions/utils/dg-cli@release
+        with:
+          command: --help
+
+  copy-template:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: copy-template
+        id: copy
+        uses: step-security/dagster-cloud-action/actions/utils/copy_template@release
+        with:
+          target_directory: .
+
+      - name: Verify outputs
+        run: |
+          test -f Dockerfile
+          cat Dockerfile
+
+  ci-init:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: ci-init
+        id: ci_init
+        uses: step-security/dagster-cloud-action/actions/utils/ci-init@release
+        env:
+          DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+          DAGSTER_CLOUD_ORGANIZATION: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+        with:
+          project_dir: .
+          dagster_cloud_yaml_path: dagster_cloud.yaml
+
+  dg-deploy-init:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: dg-deploy-init
+        id: dg_init
+        uses: step-security/dagster-cloud-action/actions/utils/dg-deploy-init@release
+        env:
+          DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+          DAGSTER_CLOUD_ORGANIZATION: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+        with:
+          project_dir: .
+
+  registry-info:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: registry-info
+        id: registry
+        uses: step-security/dagster-cloud-action/actions/utils/registry_info@release
+        env:
+          DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          deployment: prod
+
+  get-branch-deployment:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: get-branch-deployment
+        id: branch
+        uses: step-security/dagster-cloud-action/actions/utils/get_branch_deployment@release
+        env:
+          DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          source_directory: .
+
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: deploy
+        id: deploy
+        uses: step-security/dagster-cloud-action/actions/utils/deploy@release
+        env:
+          DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          deployment: prod
+          location: '{"name": "test_location", "build_folder": ".", "registry": "example.com/test/registry", "location_file": "dagster_cloud.yaml"}'
+          image_tag: test-tag
+
+  notify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: notify
+        id: notify
+        uses: step-security/dagster-cloud-action/actions/utils/notify@release
+        env:
+          DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          deployment: prod
+          location: '{"name": "test_location", "build_folder": ".", "registry": "example.com/test/registry", "location_file": "dagster_cloud.yaml"}'
+          image_tag: test-tag
+          action: pending
+
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: run
+        id: run
+        uses: step-security/dagster-cloud-action/actions/utils/run@release
+        env:
+          DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          deployment: prod
+          location_name: test_location
+          job_name: test_job
+
+  serverless-prod-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: serverless-prod-deploy
+        id: sprod
+        uses: step-security/dagster-cloud-action/actions/serverless_prod_deploy@release
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+          location: '{"name": "test_location", "build_folder": ".", "registry": "example.com/test/registry", "location_file": "dagster_cloud.yaml"}'
+          checkout_repo: false
+
+  serverless-branch-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: serverless-branch-deploy
+        id: sbranch
+        uses: step-security/dagster-cloud-action/actions/serverless_branch_deploy@release
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+          location: '{"name": "test_location", "build_folder": ".", "registry": "example.com/test/registry", "location_file": "dagster_cloud.yaml"}'
+          checkout_repo: false
+
+  hybrid-prod-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: hybrid-prod-deploy
+        id: hprod
+        uses: step-security/dagster-cloud-action/actions/hybrid_prod_deploy@release
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+          location: '{"name": "test_location", "build_folder": ".", "registry": "example.com/test/registry", "location_file": "dagster_cloud.yaml"}'
+          checkout_repo: false
+
+  hybrid-branch-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: hybrid-branch-deploy
+        id: hbranch
+        uses: step-security/dagster-cloud-action/actions/hybrid_branch_deploy@release
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+          location: '{"name": "test_location", "build_folder": ".", "registry": "example.com/test/registry", "location_file": "dagster_cloud.yaml"}'
+          checkout_repo: false
+
+  launch-job:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: launch-job
+        id: launch
+        uses: step-security/dagster-cloud-action/actions/launch_job@release
+        with:
+          organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
+          dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+          location_name: test_location
+          job_name: test_job
+
+  build-deploy-python-executable:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: build-deploy-python-executable
+        id: pex
+        uses: step-security/dagster-cloud-action/actions/build_deploy_python_executable@release
+        env:
+          DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
+        with:
+          dagster_cloud_file: dagster_cloud.yaml
+          deploy: false

@@ -1,0 +1,7 @@
+locations:
+  - location_name: test_location
+    code_source:
+      python_file: repo.py
+    build:
+      directory: .
+      registry: example.com/test/registry
