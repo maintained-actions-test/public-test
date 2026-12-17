@@ -19,7 +19,7 @@ jobs:
 
       - name: prerun
         id: prerun
-        uses: step-security/dagster-cloud-action/actions/utils/prerun@release
+        uses: step-security/dagster-cloud-action/actions/utils/prerun@main
 
       - name: Verify outputs
         env:
@@ -43,7 +43,7 @@ jobs:
 
       - name: parse-workspace
         id: parse
-        uses: step-security/dagster-cloud-action/actions/utils/parse_workspace@release
+        uses: step-security/dagster-cloud-action/actions/utils/parse_workspace@main
         with:
           dagster_cloud_file: dagster_cloud.yaml
 
@@ -69,7 +69,7 @@ jobs:
 
       - name: dagster-cloud-cli
         id: cli
-        uses: step-security/dagster-cloud-action/actions/utils/dagster-cloud-cli@release
+        uses: step-security/dagster-cloud-action/actions/utils/dagster-cloud-cli@main
         with:
           command: --help
 
@@ -88,7 +88,7 @@ jobs:
 
       - name: dg-cli
         id: dg
-        uses: step-security/dagster-cloud-action/actions/utils/dg-cli@release
+        uses: step-security/dagster-cloud-action/actions/utils/dg-cli@main
         with:
           command: --help
 
@@ -107,7 +107,7 @@ jobs:
 
       - name: copy-template
         id: copy
-        uses: step-security/dagster-cloud-action/actions/utils/copy_template@release
+        uses: step-security/dagster-cloud-action/actions/utils/copy_template@main
         with:
           target_directory: .
 
@@ -131,7 +131,7 @@ jobs:
 
       - name: ci-init
         id: ci_init
-        uses: step-security/dagster-cloud-action/actions/utils/ci-init@release
+        uses: step-security/dagster-cloud-action/actions/utils/ci-init@main
         env:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
           DAGSTER_CLOUD_ORGANIZATION: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
@@ -155,7 +155,7 @@ jobs:
 
       - name: dg-deploy-init
         id: dg_init
-        uses: step-security/dagster-cloud-action/actions/utils/dg-deploy-init@release
+        uses: step-security/dagster-cloud-action/actions/utils/dg-deploy-init@main
         env:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
           DAGSTER_CLOUD_ORGANIZATION: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
@@ -178,7 +178,7 @@ jobs:
 
       - name: registry-info
         id: registry
-        uses: step-security/dagster-cloud-action/actions/utils/registry_info@release
+        uses: step-security/dagster-cloud-action/actions/utils/registry_info@main
         env:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
         with:
@@ -200,7 +200,7 @@ jobs:
 
       - name: get-branch-deployment
         id: branch
-        uses: step-security/dagster-cloud-action/actions/utils/get_branch_deployment@release
+        uses: step-security/dagster-cloud-action/actions/utils/get_branch_deployment@main
         env:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
         with:
@@ -222,7 +222,7 @@ jobs:
 
       - name: deploy
         id: deploy
-        uses: step-security/dagster-cloud-action/actions/utils/deploy@release
+        uses: step-security/dagster-cloud-action/actions/utils/deploy@main
         env:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
         with:
@@ -246,7 +246,7 @@ jobs:
 
       - name: notify
         id: notify
-        uses: step-security/dagster-cloud-action/actions/utils/notify@release
+        uses: step-security/dagster-cloud-action/actions/utils/notify@main
         env:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
         with:
@@ -272,7 +272,7 @@ jobs:
 
       - name: run
         id: run
-        uses: step-security/dagster-cloud-action/actions/utils/run@release
+        uses: step-security/dagster-cloud-action/actions/utils/run@main
         env:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
         with:
@@ -296,7 +296,7 @@ jobs:
 
       - name: serverless-prod-deploy
         id: sprod
-        uses: step-security/dagster-cloud-action/actions/serverless_prod_deploy@release
+        uses: step-security/dagster-cloud-action/actions/serverless_prod_deploy@main
         with:
           organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
           dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
@@ -318,7 +318,7 @@ jobs:
 
       - name: serverless-branch-deploy
         id: sbranch
-        uses: step-security/dagster-cloud-action/actions/serverless_branch_deploy@release
+        uses: step-security/dagster-cloud-action/actions/serverless_branch_deploy@main
         with:
           organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
           dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
@@ -340,7 +340,7 @@ jobs:
 
       - name: hybrid-prod-deploy
         id: hprod
-        uses: step-security/dagster-cloud-action/actions/hybrid_prod_deploy@release
+        uses: step-security/dagster-cloud-action/actions/hybrid_prod_deploy@main
         with:
           organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
           dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
@@ -362,7 +362,7 @@ jobs:
 
       - name: hybrid-branch-deploy
         id: hbranch
-        uses: step-security/dagster-cloud-action/actions/hybrid_branch_deploy@release
+        uses: step-security/dagster-cloud-action/actions/hybrid_branch_deploy@main
         with:
           organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
           dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
@@ -384,7 +384,7 @@ jobs:
 
       - name: launch-job
         id: launch
-        uses: step-security/dagster-cloud-action/actions/launch_job@release
+        uses: step-security/dagster-cloud-action/actions/launch_job@main
         with:
           organization_id: ${{ secrets.DAGSTER_CLOUD_ORGANIZATION }}
           dagster_cloud_api_token: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
@@ -406,7 +406,7 @@ jobs:
 
       - name: build-deploy-python-executable
         id: pex
-        uses: step-security/dagster-cloud-action/actions/build_deploy_python_executable@release
+        uses: step-security/dagster-cloud-action/actions/build_deploy_python_executable@main
         env:
           DAGSTER_CLOUD_API_TOKEN: ${{ secrets.DAGSTER_CLOUD_API_TOKEN }}
         with:
