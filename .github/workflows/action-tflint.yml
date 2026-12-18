@@ -6,6 +6,7 @@ jobs:
     lint-terraform:
         runs-on: ubuntu-latest
         steps:
+            - uses: actions/checkout@v7
             - name: linting
               uses: step-security/action-tflint@main
               with: 
