@@ -1,0 +1,25 @@
+name: setup-spacectl
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup-spacectl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Spacectl
+        uses: step-security/setup-spacectl@release
+
+      - name: Verify spacectl
+        run: spacectl --version
