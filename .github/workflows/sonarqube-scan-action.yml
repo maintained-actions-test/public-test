@@ -47,7 +47,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install Build Wrapper
-        uses: step-security/sonarqube-scan-action/install-build-wrapper@release
+        uses: step-security/sonarqube-scan-action/install-build-wrapper@main
         env:
           SONAR_HOST_URL: https://sonarcloud.io
 
@@ -70,7 +70,7 @@ jobs:
           fetch-depth: 0
 
       - name: Run SonarQube C/C++ action
-        uses: step-security/sonarqube-scan-action/deprecated-c-cpp@release
+        uses: step-security/sonarqube-scan-action/deprecated-c-cpp@main
         env:
           SONAR_HOST_URL: https://sonarcloud.io
 
