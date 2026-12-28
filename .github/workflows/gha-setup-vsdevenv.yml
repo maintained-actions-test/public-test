@@ -2,14 +2,28 @@ name: gha-setup-vsdevenv
 
 on:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   build-msvc:
     runs-on: windows-latest
-
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@rc
+        with:
+          egress-policy: audit
+
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Visual Studio devenv environment
         id: vs
         uses: step-security/gha-setup-vsdevenv@main
+
+      - name: Verify VS environment
+        shell: cmd
+        run: |
+          echo VS install path: ${{ steps.vs.outputs.install_path }}
+          cl.exe /?
