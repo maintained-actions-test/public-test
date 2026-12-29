@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run VHS
-        uses: step-security/vhs-action@release
+        uses: step-security/vhs-action@main
         with:
           path: demo.tape
           token: ${{ secrets.GITHUB_TOKEN }}
