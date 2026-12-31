@@ -2,6 +2,6 @@
   "name": "test-eval",
   "version": "1.0.0",
   "dependencies": {
-    "braintrust": "^0.0.124"
+    "braintrust": "^4.4.0"
   }
 }
